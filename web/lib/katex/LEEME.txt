@@ -1,0 +1,1 @@
+KaTeX 0.16.11 (MIT, Khan Academy). Solo woff2; CSS y JS sin modificar. Se carga solo al abrir el modal de fórmulas.

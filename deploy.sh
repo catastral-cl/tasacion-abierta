@@ -8,6 +8,7 @@ cd "$(dirname "$0")"
 if [ "${1:-}" != "--solo-api" ]; then
   rsync -a --chmod=Fu=rw,Fgo=r web/index.html "$VPS:$DEST/tasacion.html"
   rsync -a --chmod=Fu=rw,Fgo=r web/tasacion.js "$VPS:$DEST/tasacion.js"
+  rsync -a --chmod=Fu=rw,Fgo=r,Du=rwx,Dgo=rx web/lib/katex "$VPS:$DEST/lib/"
   curl -s -o /dev/null -w "lab.catastral.cl/tasacion -> %{http_code}\n" https://lab.catastral.cl/tasacion
 fi
 if [ "${1:-}" != "--solo-web" ]; then

@@ -162,7 +162,14 @@ $('#irrol').onclick = () => { resolverComuna(); const c = $('#comuna').value, v 
   if (!c) { cTxt.focus(); return error('Elige una comuna de la lista.'); } if (!v) return error('Escribe el rol como manzana-predio, por ejemplo 692-81.');
   error(''); $('#resultados').style.display = 'none'; tasar(+c, +v[1], +v[2], true); };
 $('#rolin').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#irrol').click(); } });
-const dlg = $('#formulas'); $('#abrir_formulas').onclick = () => dlg.showModal(); $('#cerrar_formulas').onclick = () => dlg.close();
+const dlg = $('#formulas'); let katexListo = null;
+const cargaKatex = () => katexListo || (katexListo = new Promise((ok, mal) => {
+  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/lib/katex/katex.min.css'; document.head.appendChild(css);
+  const js = document.createElement('script'); js.src = '/lib/katex/katex.min.js';
+  js.onload = () => { const ar = document.createElement('script'); ar.src = '/lib/katex/auto-render.min.js'; ar.onload = ok; ar.onerror = mal; document.head.appendChild(ar); };
+  js.onerror = mal; document.head.appendChild(js);
+}).then(() => renderMathInElement(dlg, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false })).catch(() => {}));
+$('#abrir_formulas').onclick = () => { dlg.showModal(); cargaKatex(); }; $('#cerrar_formulas').onclick = () => dlg.close();
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#resultados').style.display = 'none'; });
 document.addEventListener('click', e => { if (!e.target.closest('.buscador')) $('#resultados').style.display = 'none'; });

@@ -86,6 +86,16 @@
   dialog p{color:var(--t2);margin-bottom:.5rem}dialog b{color:var(--text)}
   dialog .f{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88rem;background:var(--alt);border-radius:8px;padding:.6rem .8rem;margin:.4rem 0 .6rem;overflow:auto;white-space:pre;color:var(--text)}
   dialog ul{margin:.2rem 0 .6rem 1.2rem;color:var(--t2)}dialog li{margin-bottom:.2rem}
+  dialog .formula{background:var(--alt);border-radius:10px;padding:.9rem 1rem .6rem;margin:.6rem 0 .9rem}
+  dialog .eq{overflow-x:auto;overflow-y:hidden;padding:.2rem 0 .4rem;font-size:1.02rem}dialog .eq .katex-display{margin:.3rem 0}
+  dialog .leyenda{display:grid;grid-template-columns:max-content 1fr;gap:.25rem .9rem;font-size:.88rem;color:var(--t2);border-top:1px solid var(--border);padding-top:.6rem;margin-top:.3rem}
+  dialog .leyenda dt{color:var(--text);white-space:nowrap}dialog .leyenda dd{margin:0}
+  dialog .pasos{counter-reset:p;list-style:none;margin:.4rem 0 .6rem;display:grid;gap:.35rem}
+  dialog .pasos li{counter-increment:p;position:relative;padding-left:2.1rem;color:var(--t2)}
+  dialog .pasos li::before{content:counter(p);position:absolute;left:0;top:.1rem;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--lima);color:var(--text);font-weight:700;font-size:.8rem;display:flex;align-items:center;justify-content:center}
+  dialog .celda{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:.3rem 0 .4rem;font-size:.88rem}
+  dialog .celda span{border:1px solid var(--border);border-radius:999px;padding:.2rem .7rem;color:var(--t2)}dialog .celda i{color:var(--t3);font-style:normal}dialog .celda .n{background:var(--text);color:#fff;border-color:var(--text)}
+  @media(max-width:640px){dialog .eq{font-size:.8rem}dialog .leyenda{font-size:.84rem}}
 </style>
 </head>
 <body>
@@ -152,52 +162,98 @@
     Las ventas que no son de mercado (precio bajo 1,5 veces el avalúo fiscal: herencias, aportes, ventas entre partes relacionadas) se excluyen de todo.</p>
     <p>Cada rol se clasifica en una <b>celda</b>: tipo (casa o departamento) × zona (Región Metropolitana o regiones) × segmento (económico si el avalúo fiscal es
     menor que 700 UF; general si no). Los coeficientes y el error se calculan por celda.</p>
+    <div class="celda"><span>casa · depto</span><i>×</i><span>RM · regiones</span><i>×</i><span>económico · general</span><i>=</i><span class="n">8 celdas</span></div>
 
     <h4>Casas: grilla de comparables</h4>
-    <p>Se buscan compraventas de casas de los últimos 36 meses a 500 m; si no hay 8, a 1.000 m; si no, a 2.000 m. Se exigen al menos 3 con superficie
-    construida dentro de ±0,5 y terreno dentro de ±0,7 en logaritmo. Cada comparable se ajusta a la casa tasada con coeficientes hedónicos y se lleva a hoy
-    con el índice de precios:</p>
-    <div class="f">ln P̂ⱼ = ln Pⱼ + (xᵢ − xⱼ)·β + ln(I_hoy / I_fecha ⱼ)
-x = [ln terreno, ln construcción, edad/10, (edad/10)², calidad, material (E, B, F, C, G), nueva (≤ 2 años)]
-β por región, elegidos con lasso sobre las ventas de mercado (publicados en el repositorio)</div>
-    <p>La cifra es la <b>mediana ponderada</b> de los P̂ⱼ, con peso por distancia y por tamaño del ajuste:</p>
-    <div class="f">wⱼ = exp(−½ (dⱼ / 400 m)²) · exp(−½ (ajusteⱼ / 0,25)²)        ajustes mayores que 1,5 en logaritmo se descartan</div>
-    <p>El <b>rango</b> no es la dispersión de los vecinos (cubría solo el 46 % de las ventas): es predicción conforme, calibrada para cubrir el 75–80 %
-    de las ventas de la celda: mediana + q₁₀·disp y mediana + q₉₀·disp, donde disp es el rango intercuartil ponderado de los comparables y q₁₀, q₉₀ se
-    midieron en el arnés.</p>
+    <ol class="pasos">
+      <li><b>Buscar</b> ventas de casas de los últimos 36 meses a 500 m; si no hay 8, a 1.000 m; si no, a 2.000 m</li>
+      <li><b>Filtrar</b> al menos 3 con construcción dentro de ±0,5 y terreno dentro de ±0,7 (en logaritmo)</li>
+      <li><b>Ajustar</b> cada venta a la casa tasada y <b>traerla a hoy</b> con el índice</li>
+      <li><b>Mediana ponderada</b> de los precios ajustados, con <b>rango</b> calibrado</li>
+    </ol>
+    <div class="formula">
+      <div class="eq">$$\begin{aligned}\ln \hat P_j \;&=\; \ln P_j \;+\; (x_i - x_j)\cdot\beta \\ &\quad+\; \ln\frac{I_{\text{hoy}}}{I_{\text{fecha}_j}}\end{aligned}$$</div>
+      <dl class="leyenda">
+        <dt>\(\hat P_j\)</dt><dd>precio del comparable \(j\) ajustado a la casa tasada \(i\), a hoy</dd>
+        <dt>\(x\)</dt><dd>ln terreno, ln construcción, edad/10, (edad/10)², calidad, material (E, B, F, C, G), nueva (≤ 2 años)</dd>
+        <dt>\(\beta\)</dt><dd>coeficientes hedónicos por región, elegidos con lasso sobre ventas de mercado; publicados en el repositorio</dd>
+        <dt>\(I\)</dt><dd>índice de precios de ventas repetidas (abajo)</dd>
+      </dl>
+    </div>
+    <div class="formula">
+      <div class="eq">$$\begin{aligned}w_j \;&=\; \exp\!\big(-\tfrac12\,(d_j / 400\ \text{m})^2\big) \\ &\quad\cdot\; \exp\!\big(-\tfrac12\,(\text{ajuste}_j / 0{,}25)^2\big) \\[.3em] \hat V \;&=\; \operatorname{mediana}_{w}\!\big(\hat P_j\big)\end{aligned}$$</div>
+      <dl class="leyenda">
+        <dt>\(d_j\)</dt><dd>distancia al comparable; a 400 m el peso cae a la mitad del máximo aproximadamente</dd>
+        <dt>\(\text{ajuste}_j\)</dt><dd>cuánto hubo que corregir ese comparable, \((x_i - x_j)\cdot\beta\); más de 1,5 en logaritmo se descarta</dd>
+        <dt>\(\hat V\)</dt><dd>la cifra publicada: mediana de los \(\hat P_j\) ponderada por \(w_j\)</dd>
+      </dl>
+    </div>
+    <div class="formula">
+      <div class="eq">$$\begin{aligned}\text{rango} \;=\; \big[\,&\hat V + q_{10}\cdot\text{disp},\\ &\hat V + q_{90}\cdot\text{disp}\,\big]\end{aligned}$$</div>
+      <dl class="leyenda">
+        <dt>\(\text{disp}\)</dt><dd>rango intercuartil ponderado de los comparables</dd>
+        <dt>\(q_{10}, q_{90}\)</dt><dd>cuantiles medidos en el arnés para que el rango cubra el 75–80 % de las ventas de la celda (predicción conforme). La dispersión
+        de los vecinos a secas cubría solo el 46 %</dd>
+      </dl>
+    </div>
 
     <h4>Departamentos: ancla fiscal con tramos</h4>
-    <p>El avalúo fiscal es un buen ordenador de precios en edificios, pero su relación con el precio cambia según el nivel del edificio. Por eso primero
-    se estima el <b>precio por m² del edificio</b>: mediana del ln(precio/m²) de al menos 3 ventas del mismo edificio dentro de ±12 trimestres (o, si no
-    las hay, de al menos 5 ventas a 300 m), llevada a hoy con el índice de copropiedad. Ese precio interpolado define el <b>tramo</b> (bajo, medio, alto)
-    con cortes por región y segmento. Luego:</p>
-    <div class="f">ln(V / AV) = a + b·(ln AV − m) + c·(nueva − m_x)
-a, b, c, m, m_x por submercado × tramo; rango: V·exp(q₁₀) a V·exp(q₉₀) con q de los residuos de esa celda</div>
+    <p>El avalúo fiscal ordena bien los precios dentro de un edificio, pero su relación con el precio cambia según el nivel del edificio. Por eso primero se
+    estima el <b>precio por m² del edificio</b> (mediana del ln precio/m² de al menos 3 ventas del mismo edificio en ±12 trimestres, o de 5 ventas a 300 m,
+    llevada a hoy con el índice de copropiedad). Ese precio define el <b>tramo</b> (bajo, medio, alto), con cortes por región y segmento. Luego:</p>
+    <div class="formula">
+      <div class="eq">$$\begin{aligned}\ln\frac{V}{AV} \;&=\; a \;+\; b\,(\ln AV - m) \\ &\quad+\; c\,(\text{nueva} - m_x) \\[.3em] \text{rango} \;&=\; \big[\,V e^{q_{10}},\; V e^{q_{90}}\,\big]\end{aligned}$$</div>
+      <dl class="leyenda">
+        <dt>\(V, AV\)</dt><dd>valor estimado y avalúo fiscal; la fórmula estima el <b>múltiplo</b> sobre el avalúo</dd>
+        <dt>\(a, b, c\)</dt><dd>coeficientes por submercado × tramo; \(m, m_x\) son los centros de la celda</dd>
+        <dt>\(q_{10}, q_{90}\)</dt><dd>cuantiles de los residuos de esa celda</dd>
+      </dl>
+    </div>
     <p>El submercado es una zona de precio homogénea (sm1, o sm2 más fina en el segmento económico cuando tiene al menos 30 ventas). En el económico de
     regiones se usa la variante penalizada contra la regresividad (λ = 30), que corrige el sesgo de sobrevalorar lo barato a cambio de un punto de error.
     Si no hay ventas del edificio ni de la cuadra, se usa el modelo base del submercado sin tramo.</p>
 
     <h4>El índice de precios</h4>
-    <p>Índice trimestral de <b>ventas repetidas</b> (Bailey-Muth-Nourse / Case-Shiller) sobre pares de ventas del mismo rol del formulario 2890, por región y
-    por tipo (con y sin copropiedad), validado contra el IPV del Banco Central. Cuando el índice regional de un trimestre no es confiable, se usa el
-    trimestre anterior y, en último caso, el nacional.</p>
+    <p>Índice trimestral de <b>ventas repetidas</b> (Bailey-Muth-Nourse / Case-Shiller): cada par de ventas del mismo rol del formulario 2890 aporta una ecuación,
+    por región y por tipo (con y sin copropiedad). Validado contra el IPV del Banco Central.</p>
+    <div class="formula">
+      <div class="eq">$$\ln\frac{P_{t_2}}{P_{t_1}} \;=\; \sum_t \beta_t\,D_t + \varepsilon \qquad I_t = e^{\beta_t}$$</div>
+      <dl class="leyenda">
+        <dt>\(D_t\)</dt><dd>+1 en el trimestre de la segunda venta, −1 en el de la primera, 0 en el resto</dd>
+        <dt>\(I_t\)</dt><dd>el índice; si el de un trimestre no es confiable se usa el anterior y, en último caso, el nacional</dd>
+      </dl>
+    </div>
 
     <h4>Con oferta publicada</h4>
     <p>La misma cifra, combinada con lo que piden los avisos de venta vecinos: a 300 m, vistos en el último año, con superficie entre 0,8 y 1,25 veces la
-    del rol. Lo pedido se descuenta por el regateo medido (δ, diferencia mediana entre pedido y cierre en la celda) y pesa según cuánta evidencia hay:</p>
-    <div class="f">Wⱼ = exp(−½ (dⱼ / 150 m)²) · exp(−½ (ln(m²ⱼ / m²ᵢ) / 0,15)²)        W = Σ Wⱼ        w = W / (W + k)
-ln V_oferta = (1 − w)·ln V_fórmula + w·(mediana ponderada de ln pedidoⱼ/m²ⱼ + ln m²ᵢ − δ)</div>
-    <p>Si el propio rol está publicado (aviso a 40 m, visto en los últimos 120 días, superficie entre 0,9 y 1,1 veces), su pedido entra con un peso v
-    calibrado contra las ventas: ln V = (1 − v)·ln V_oferta + v·(ln pedido − δ_propio). k, δ, δ_propio y v se calibran por celda sobre ventas reales.</p>
+    del rol. Lo pedido se descuenta por el regateo medido y pesa según cuánta evidencia hay:</p>
+    <div class="formula">
+      <div class="eq">$$\begin{aligned}W_j \;&=\; \exp\!\big(-\tfrac12\,(d_j / 150\ \text{m})^2\big) \\ &\quad\cdot\; \exp\!\big(-\tfrac12\,(\ln(m^2_j / m^2_i) / 0{,}15)^2\big) \\[.3em] W \;&=\; \textstyle\sum_j W_j \qquad w = \dfrac{W}{W + k}\end{aligned}$$</div>
+      <div class="eq">$$\begin{aligned}\ln V_{\text{oferta}} \;&=\; (1 - w)\,\ln V_{\text{fórmula}} \\ &\quad+\; w\,\big(\ln \text{pedido}_{\text{zona}} - \delta\big) \\[.3em] \ln \text{pedido}_{\text{zona}} \;&=\; \operatorname{mediana}_{W}\!\ln\tfrac{\text{pedido}_j}{m^2_j} \\ &\quad+\; \ln m^2_i\end{aligned}$$</div>
+      <dl class="leyenda">
+        <dt>\(w\)</dt><dd>peso de la oferta: crece con la evidencia \(W\) y se frena con \(k\); con pocos avisos manda la fórmula</dd>
+        <dt>\(\text{pedido}_{\text{zona}}\)</dt><dd>lo que piden los avisos vecinos por m², ponderado, llevado al tamaño del rol</dd>
+        <dt>\(\delta\)</dt><dd>regateo: diferencia mediana entre pedido y cierre en la celda</dd>
+        <dt>\(k, \delta\)</dt><dd>calibrados por celda sobre ventas reales</dd>
+      </dl>
+    </div>
+    <p>Si el propio rol está publicado (aviso a 40 m, visto en los últimos 120 días, superficie entre 0,9 y 1,1 veces), su pedido entra con un peso \(v\)
+    calibrado contra las ventas:</p>
+    <div class="formula">
+      <div class="eq">$$\begin{aligned}\ln V \;&=\; (1 - v)\,\ln V_{\text{oferta}} \\ &\quad+\; v\,\big(\ln \text{pedido} - \delta_{\text{propio}}\big)\end{aligned}$$</div>
+    </div>
 
     <h4>El error que se publica</h4>
     <p>Para cada celda se toman todas las ventas inscritas de los <b>últimos 12 meses</b> y se tasa cada una <b>solo con la información anterior a su fecha</b>
-    (comparables, índice y avisos vistos antes de la venta). El error es la mediana de |V̂ / precio − 1|. Es el error que puedes esperar, no el mejor caso.
-    Se recalcula con cada corte nuevo del formulario 2890.</p>
+    (comparables, índice y avisos vistos antes de la venta). Es el error que puedes esperar, no el mejor caso. Se recalcula con cada corte nuevo del formulario 2890.</p>
+    <div class="formula">
+      <div class="eq">$$\text{error} \;=\; \operatorname{mediana}\,\Big|\,\frac{\hat V}{P} - 1\,\Big|$$</div>
+      <dl class="leyenda"><dt>\(P\)</dt><dd>precio de escritura de cada venta de prueba; \(\hat V\) la cifra que la fórmula daba el día antes de esa venta</dd></dl>
+    </div>
     <p>Además, 1.115 roles en venta se tasaron a ciegas el 26 de diciembre de 2026 y quedaron registrados con fecha; cuando el SII publique esas escrituras,
     el error se medirá sobre ellos sin que nadie haya visto el precio.</p>
   </div>
 </dialog>
-<script src="/tasacion.js?v=20261227o"></script>
+<script src="/tasacion.js?v=20261227p"></script>
 </body>
 </html>
