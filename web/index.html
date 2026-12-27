@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261227">
+<title>¿Cuánto vale tu propiedad? Tasación gratis con fórmula publicada · catastral.cl</title>
+<meta name="description" content="Tasación de casas y departamentos de Chile con fórmula publicada y error medido: dos cifras, cada una con su error, para cualquier rol del SII. Gratis y sin registro.">
+<link href="/fonts/fonts.css" rel="stylesheet">
+<style>
+  :root{--bg:#fff;--alt:#f1f5f9;--text:#0f172a;--t2:#475569;--t3:#94a3b8;--border:#e2e8f0;--lima:#a3e635;--sans:'DM Sans',system-ui,sans-serif;--serif:'DM Serif Display',Georgia,serif}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.5;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{max-width:960px;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+  .kicker{display:flex;align-items:center;gap:.6rem;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);margin-bottom:1rem}
+  .kicker a{text-decoration:none}.kicker svg{width:22px;height:22px}
+  .beta{display:inline-block;background:var(--lima);color:var(--text);font-weight:700;font-size:.7rem;letter-spacing:.1em;padding:.15rem .5rem;border-radius:4px;margin-left:.4rem}
+  h1{font-family:var(--serif);font-weight:400;font-size:2.4rem;line-height:1.1;margin-bottom:.6rem}
+  .lead{color:var(--t2);font-size:1.05rem;max-width:760px;margin-bottom:1.75rem}
+  .buscar{display:grid;grid-template-columns:220px 1fr auto;gap:.6rem;margin-bottom:.5rem}
+  @media(max-width:640px){.buscar{grid-template-columns:1fr}.porrol{flex-wrap:nowrap}.porrol input{flex:1;min-width:0;width:auto}.embudo td.dir{max-width:160px}}
+  input{font:inherit;padding:.7rem .85rem;border:1px solid var(--border);border-radius:8px;width:100%;background:#fff}
+  input:focus{outline:2px solid var(--lima);outline-offset:1px;border-color:transparent}
+  button{font:inherit;font-weight:600;padding:.7rem 1.1rem;border:1px solid var(--text);border-radius:8px;background:var(--text);color:#fff;cursor:pointer}
+  button.sec{background:#fff;color:var(--text)}
+  .combo{position:relative}
+  #comuna_lista{position:absolute;z-index:5;left:0;right:0;top:100%;background:#fff;border:1px solid var(--border);border-radius:8px;max-height:260px;overflow:auto;list-style:none;display:none;box-shadow:0 8px 24px rgba(15,23,42,.08)}
+  #comuna_lista li{padding:.45rem .85rem;cursor:pointer;display:flex;justify-content:space-between;gap:.5rem}
+  #comuna_lista li.on,#comuna_lista li:hover{background:var(--alt)}#comuna_lista li small{color:var(--t3)}#comuna_lista li.vacio{color:var(--t3);cursor:default}
+  .buscador{position:relative;margin-bottom:1.5rem}
+  #resultados{list-style:none;border:1px solid var(--border);border-radius:10px;margin:0;display:none;position:absolute;left:0;right:0;top:calc(100% + .3rem);z-index:6;background:#fff;max-height:min(420px,55vh);overflow-y:auto;box-shadow:0 16px 40px rgba(15,23,42,.14)}
+  #resultados li{padding:.6rem .9rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:1rem;align-items:center}
+  #resultados li:first-child{border-top:0}#resultados li.unidad{cursor:pointer}#resultados li.unidad:hover{background:var(--alt)}
+  #resultados li small{color:var(--t3);display:block}#resultados li.aviso{color:var(--t2)}#resultados li span{color:var(--t3);font-variant-numeric:tabular-nums;white-space:nowrap}
+  #error{color:#991b1b;margin:.4rem 0 1rem}#error:not(:empty){padding:.8rem 1.1rem;border:1px solid #fecaca;background:#fef2f2;border-radius:8px;line-height:1.5}
+  body.ocupado{cursor:progress}#salida.cargando{opacity:.45;pointer-events:none;transition:opacity .15s}
+  .predio{border:1px solid var(--border);border-radius:12px;padding:1.25rem 1.4rem;margin-bottom:1rem;background:var(--alt)}
+  .predio h2{font-family:var(--serif);font-weight:400;font-size:1.6rem;line-height:1.15}
+  .predio .meta{color:var(--t2);margin-top:.3rem}.predio .meta b{color:var(--text);font-weight:600}
+  .cifras{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+  @media(max-width:640px){.cifras{grid-template-columns:1fr}}
+  .cifra{border:1px solid var(--border);border-radius:12px;padding:1.25rem 1.4rem;position:relative}
+  .cifra h3{font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);margin-bottom:.5rem}
+  .cifra .uf{font-family:var(--serif);font-size:2.3rem;line-height:1.1}
+  .cifra .clp{color:var(--t2);margin-bottom:.6rem}
+  .cifra .err{display:inline-block;border:1px solid var(--text);border-radius:999px;padding:.15rem .7rem;font-weight:600;font-size:.9rem;margin:.3rem 0 .6rem}
+  .cifra p{color:var(--t2);font-size:.92rem}.cifra p+p{margin-top:.3rem}
+  .cifra .sin{color:var(--t2);font-size:1.05rem}
+  .nota{border-left:3px solid var(--lima);padding:.7rem 1rem .7rem 1.2rem;color:var(--t2);background:var(--alt);border-radius:0 8px 8px 0;margin-bottom:1.5rem;font-size:.95rem}
+  .nota ul{margin:0;padding-left:1.1rem}.nota li{margin:.15rem 0}
+  .acciones{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:2rem}
+  h2.sec{font-family:var(--serif);font-weight:400;font-size:1.5rem;margin:2rem 0 .6rem}
+  .metodo p{color:var(--t2);margin-bottom:.7rem;max-width:800px}.metodo b{color:var(--text)}
+  table{border-collapse:collapse;width:100%;font-size:.92rem;margin:.5rem 0 1rem}th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--border)}th{color:var(--t3);font-weight:600;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase}td.n{text-align:right;font-variant-numeric:tabular-nums}
+  footer{margin-top:3rem;padding-top:1.25rem;border-top:1px solid var(--border);color:var(--t2);font-size:.85rem;line-height:1.6}footer a{color:var(--t2)}
+  .oculto{display:none}
+  .embudo{border:1px solid var(--border);border-radius:12px;margin-bottom:1rem;overflow:hidden}
+  .embudo h3{font:600 1rem/1.3 var(--sans);padding:.9rem 1.4rem;margin:0;border-bottom:1px solid var(--border);background:var(--alt,#f8fafc)}
+  .embudo .cuerpo{padding:.9rem 1.4rem 1.1rem}.embudo .cuerpo p{color:var(--t2);margin-bottom:.6rem}.embudo .cuerpo p b{color:var(--text)}
+  .embudo table{font-size:.88rem}.embudo td,.embudo th{padding:.35rem .5rem}.embudo td:first-child{white-space:nowrap}.embudo td.dir{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tabla{overflow-x:auto;-webkit-overflow-scrolling:touch}.embudo h4{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);margin:1rem 0 .3rem}.embudo h4:first-child{margin-top:0}
+  .embudo:not(.lleno){display:none}
+  .ico{width:26px;height:26px;flex:0 0 26px}
+  .paso{display:flex;gap:.9rem;align-items:flex-start;margin-bottom:.8rem}.paso .ico{color:var(--text);margin-top:.15rem}.paso p{margin-bottom:0}
+  .cifra .ico{position:absolute;top:1.1rem;right:1.2rem;color:var(--t3)}.cifra.lima .ico{color:#4d7c0f}
+  .escala{border:1px solid var(--border);border-radius:12px;padding:1rem 1.4rem .6rem;margin-bottom:1rem}
+  .escala h3{font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);margin-bottom:.3rem}
+  .escala svg{width:100%;height:auto;display:block;font-family:var(--sans)}.escala:empty{display:none}
+  a.btn{display:inline-block;font-weight:600;padding:.7rem 1.1rem;border:1px solid var(--text);border-radius:8px;background:var(--text);color:#fff;text-decoration:none}
+  td.n svg{vertical-align:middle;margin-right:.45rem}
+  .sub{font-size:1.25rem;color:var(--text);margin-bottom:.6rem}
+  button.link{background:none;border:0;color:var(--text);font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:0;cursor:pointer;font-size:inherit}
+  button.chico{padding:.4rem .8rem;font-size:.9rem}
+  .ejemplo a{color:var(--t2)}
+  .porrol{color:var(--t2);font-size:.95rem;margin:.2rem 0 .4rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.porrol input{width:240px;padding:.4rem .7rem}
+  .porque{border:1px solid var(--border);border-radius:12px;padding:1rem 1.4rem;margin-bottom:1rem;color:var(--t2)}.porque b{color:var(--text)}.porque p+p{margin-top:.4rem}
+  .cifra h3 small{display:block;letter-spacing:0;text-transform:none;font-size:.95rem;color:var(--t2);margin-top:.15rem;font-weight:400}
+  .cifra p.que{color:var(--text);margin-bottom:.4rem}
+  dialog{position:fixed;inset:0;margin:auto;border:0;border-radius:14px;padding:0;max-width:760px;width:calc(100% - 2rem);max-height:min(85vh,calc(100vh - 3rem));box-shadow:0 24px 64px rgba(15,23,42,.25);color:var(--text);overflow:hidden}
+  dialog[open]{display:flex;flex-direction:column}
+  dialog::backdrop{background:rgba(15,23,42,.45)}
+  dialog .dcab{display:flex;justify-content:space-between;align-items:center;padding:1.1rem 1.5rem;border-bottom:1px solid var(--border);flex:0 0 auto;background:#fff}
+  dialog .dcab h2{font-family:var(--serif);font-weight:400;font-size:1.5rem}
+  dialog .dcuerpo{padding:1.25rem 1.5rem 1.5rem;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  dialog h4{font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);margin:1.25rem 0 .4rem}dialog h4:first-child{margin-top:0}
+  dialog p{color:var(--t2);margin-bottom:.5rem}dialog b{color:var(--text)}
+  dialog .f{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88rem;background:var(--alt);border-radius:8px;padding:.6rem .8rem;margin:.4rem 0 .6rem;overflow:auto;white-space:pre;color:var(--text)}
+  dialog ul{margin:.2rem 0 .6rem 1.2rem;color:var(--t2)}dialog li{margin-bottom:.2rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M 40 17 L 60 8 L 92 30 L 43.7 55 Z" fill="#a3e635"/><g fill="#0f172a"><circle cx="12.0" cy="30.0" r="3.6"/><circle cx="24.0" cy="24.5" r="3.6"/><circle cx="36.0" cy="19.0" r="3.6"/><circle cx="48.0" cy="13.5" r="3.6"/><circle cx="60.0" cy="8.0" r="3.6"/><circle cx="70.67" cy="15.33" r="3.6"/><circle cx="81.33" cy="22.67" r="3.6"/><circle cx="92.0" cy="30.0" r="3.6"/><circle cx="90.0" cy="44.0" r="3.6"/><circle cx="88.0" cy="58.0" r="3.6"/><circle cx="86.0" cy="72.0" r="3.6"/><circle cx="84.0" cy="86.0" r="3.6"/><circle cx="70.8" cy="87.2" r="3.6"/><circle cx="57.6" cy="88.4" r="3.6"/><circle cx="44.4" cy="89.6" r="3.6"/><circle cx="31.2" cy="90.8" r="3.6"/><circle cx="18.0" cy="92.0" r="3.6"/><circle cx="16.8" cy="79.6" r="3.6"/><circle cx="15.6" cy="67.2" r="3.6"/><circle cx="14.4" cy="54.8" r="3.6"/><circle cx="13.2" cy="42.4" r="3.6"/><circle cx="41.4" cy="31.4" r="3.6"/><circle cx="42.8" cy="45.8" r="3.6"/><circle cx="44.2" cy="60.2" r="3.6"/><circle cx="45.6" cy="74.6" r="3.6"/><circle cx="55.78" cy="48.75" r="3.6"/><circle cx="67.85" cy="42.5" r="3.6"/><circle cx="79.92" cy="36.25" r="3.6"/></g></svg>
+    <a href="/">espacio abierto</a> — tasación abierta <span class="beta">beta</span>
+  </div>
+  <h1>¿Cuánto vale tu casa o departamento?</h1>
+  <p class="lead">Gratis y al instante, para cualquier casa o departamento de Chile. Dos cifras: lo que dicen las <b>ventas inscritas</b> y lo que dicen esas ventas más la <b>oferta publicada hoy</b>,
+  cada una con el error que obtuvo en las ventas reales del último año. No prometemos acertar: decimos cuánto erramos.
+  <button type="button" class="link" id="abrir_formulas">Ver las fórmulas en detalle</button></p>
+
+  <div class="buscador">
+  <form class="buscar" id="form">
+    <div class="combo"><input id="comuna_txt" placeholder="Comuna" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="comuna_lista" required><input type="hidden" id="comuna"><ul id="comuna_lista" role="listbox"></ul></div>
+    <input id="q" placeholder="Dirección (calle y número) o rol manzana-predio" autocomplete="off" required>
+    <button type="submit">Buscar</button>
+  </form>
+  <div class="porrol">o por rol: <input id="rolin" placeholder="manzana-predio, ej. 692-81" autocomplete="off"> <button type="button" class="sec chico" id="irrol">Tasar</button></div>
+  <div class="porrol ejemplo" id="ejemplo">Prueba con <a href="#" data-c="15105" data-q="Pedro Torres 535">Pedro Torres 535, Ñuñoa</a> o tasa el rol <a href="?c=14109&r=2979-1">2979-1 de Maipú</a>.</div>
+  <div id="error" role="alert"></div>
+  <ul id="resultados"></ul>
+  </div>
+
+  <div id="salida" class="oculto">
+    <div class="predio"><h2 id="p_dir"></h2><div class="meta" id="p_meta"></div></div>
+    <div class="cifras">
+      <div class="cifra" id="c_formula"></div>
+      <div class="cifra" id="c_oferta"></div>
+    </div>
+    <div class="porque" id="porque"></div>
+    <div class="escala" id="escala"></div>
+    <section class="embudo" id="embudo"><h3 id="embudo_t">Comparables que usó la fórmula</h3><div id="embudo_c"></div></section>
+    <div class="nota" id="nota"></div>
+    <div class="acciones"><a class="btn" id="ir_ficha" target="_blank" rel="noopener" href="/ficha">Ficha del predio: catastro, contribuciones, norma ↗</a><button id="compartir" type="button" class="sec">Copiar enlace</button><button id="json" type="button" class="sec">Datos JSON</button><button id="nueva" type="button" class="sec">Nueva búsqueda</button></div>
+  </div>
+
+  <h2 class="sec">Cómo se calcula</h2>
+  <div class="metodo">
+    <div class="paso"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 0 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2"/><circle cx="4" cy="6" r="1.5"/><circle cx="20" cy="5" r="1.5"/><circle cx="21" cy="16" r="1.5"/><circle cx="3" cy="18" r="1.5"/></svg><p><b>Fórmula pura.</b> Para una casa, las compraventas inscritas de casas parecidas a menos de 2 km en los últimos 36 meses, ajustadas por terreno, construcción, edad,
+    material y calidad con coeficientes publicados, y llevadas a hoy con un índice de precios de ventas repetidas. Para un departamento, el avalúo fiscal
+    como ancla, corregido según el precio por m² al que se han vendido las unidades del mismo edificio o de los 300 m a la redonda. Nada del propio rol
+    entra en su tasación.</p></div>
+    <div class="paso"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13l-7 7-10-10V3h7l10 10z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><p><b>Con oferta publicada.</b> La misma cifra, combinada con lo que piden hoy los avisos de venta vecinos de tamaño parecido (descontado el
+    regateo medido) y, si el propio predio está publicado, con su precio pedido. El peso de cada insumo está calibrado contra ventas reales y es público.</p></div>
+    <div class="paso"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg><p><b>El error.</b> Cada celda (tipo × zona × segmento) tiene su error mediano medido sobre las ventas inscritas de los últimos 12 meses, tasadas a ciegas
+    con los datos disponibles antes de cada venta. Es el error que puedes esperar, no el mejor caso. Cuando no hay comparables suficientes, se dice
+    «sin tasación» en vez de inventar una cifra.</p></div>
+    <div class="tabla"><table id="t_err"><thead><tr><th>Tipo</th><th>Zona</th><th>Segmento</th><th>Ventas</th><th>Error fórmula</th><th>Error con oferta</th></tr></thead><tbody></tbody></table></div>
+    <p id="prospectivo"></p>
+    <p>Las tasaciones comerciales no publican su método ni su error. Esta sí. Sirve para saber de qué orden es el valor y cuánto puede variar; no
+    reemplaza una tasación hecha en terreno cuando hay dinero de por medio.</p>
+  </div>
+  <footer>Catastro SII 2026S2, compraventas F2890 del SII y avisos del Portal Inmobiliario, agregados por zona. <span id="corte"></span> ·
+  Cuota: 30 tasaciones gratuitas por día y conexión. · Código y método en <a href="https://github.com/catastral-cl/tasacion-abierta">github.com/catastral-cl/tasacion-abierta</a> · <a href="/">Espacio abierto</a> · <a href="/ficha">Ficha de un predio</a> · <a href="https://catastral.cl">catastral.cl</a></footer>
+</div>
+<dialog id="formulas" aria-labelledby="formulas_t">
+  <div class="dcab"><h2 id="formulas_t">Las fórmulas, en detalle</h2><button type="button" class="sec chico" id="cerrar_formulas">Cerrar</button></div>
+  <div class="dcuerpo">
+    <h4>Qué entra y qué no</h4>
+    <p>Entran el catastro del SII (superficies, año, material, calidad, avalúo), las compraventas inscritas (formulario 2890 del SII, con fecha y monto) y los avisos
+    de venta de los portales, agregados por zona. <b>Nunca entra el precio del propio rol</b>: si se vendió o está publicado, esa cifra se excluye de la fórmula pura.
+    Las ventas que no son de mercado (precio bajo 1,5 veces el avalúo fiscal: herencias, aportes, ventas entre partes relacionadas) se excluyen de todo.</p>
+    <p>Cada rol se clasifica en una <b>celda</b>: tipo (casa o departamento) × zona (Región Metropolitana o regiones) × segmento (económico si el avalúo fiscal es
+    menor que 700 UF; general si no). Los coeficientes y el error se calculan por celda.</p>
+
+    <h4>Casas: grilla de comparables</h4>
+    <p>Se buscan compraventas de casas de los últimos 36 meses a 500 m; si no hay 8, a 1.000 m; si no, a 2.000 m. Se exigen al menos 3 con superficie
+    construida dentro de ±0,5 y terreno dentro de ±0,7 en logaritmo. Cada comparable se ajusta a la casa tasada con coeficientes hedónicos y se lleva a hoy
+    con el índice de precios:</p>
+    <div class="f">ln P̂ⱼ = ln Pⱼ + (xᵢ − xⱼ)·β + ln(I_hoy / I_fecha ⱼ)
+x = [ln terreno, ln construcción, edad/10, (edad/10)², calidad, material (E, B, F, C, G), nueva (≤ 2 años)]
+β por región, elegidos con lasso sobre las ventas de mercado (publicados en el repositorio)</div>
+    <p>La cifra es la <b>mediana ponderada</b> de los P̂ⱼ, con peso por distancia y por tamaño del ajuste:</p>
+    <div class="f">wⱼ = exp(−½ (dⱼ / 400 m)²) · exp(−½ (ajusteⱼ / 0,25)²)        ajustes mayores que 1,5 en logaritmo se descartan</div>
+    <p>El <b>rango</b> no es la dispersión de los vecinos (cubría solo el 46 % de las ventas): es predicción conforme, calibrada para cubrir el 75–80 %
+    de las ventas de la celda: mediana + q₁₀·disp y mediana + q₉₀·disp, donde disp es el rango intercuartil ponderado de los comparables y q₁₀, q₉₀ se
+    midieron en el arnés.</p>
+
+    <h4>Departamentos: ancla fiscal con tramos</h4>
+    <p>El avalúo fiscal es un buen ordenador de precios en edificios, pero su relación con el precio cambia según el nivel del edificio. Por eso primero
+    se estima el <b>precio por m² del edificio</b>: mediana del ln(precio/m²) de al menos 3 ventas del mismo edificio dentro de ±12 trimestres (o, si no
+    las hay, de al menos 5 ventas a 300 m), llevada a hoy con el índice de copropiedad. Ese precio interpolado define el <b>tramo</b> (bajo, medio, alto)
+    con cortes por región y segmento. Luego:</p>
+    <div class="f">ln(V / AV) = a + b·(ln AV − m) + c·(nueva − m_x)
+a, b, c, m, m_x por submercado × tramo; rango: V·exp(q₁₀) a V·exp(q₉₀) con q de los residuos de esa celda</div>
+    <p>El submercado es una zona de precio homogénea (sm1, o sm2 más fina en el segmento económico cuando tiene al menos 30 ventas). En el económico de
+    regiones se usa la variante penalizada contra la regresividad (λ = 30), que corrige el sesgo de sobrevalorar lo barato a cambio de un punto de error.
+    Si no hay ventas del edificio ni de la cuadra, se usa el modelo base del submercado sin tramo.</p>
+
+    <h4>El índice de precios</h4>
+    <p>Índice trimestral de <b>ventas repetidas</b> (Bailey-Muth-Nourse / Case-Shiller) sobre pares de ventas del mismo rol del formulario 2890, por región y
+    por tipo (con y sin copropiedad), validado contra el IPV del Banco Central. Cuando el índice regional de un trimestre no es confiable, se usa el
+    trimestre anterior y, en último caso, el nacional.</p>
+
+    <h4>Con oferta publicada</h4>
+    <p>La misma cifra, combinada con lo que piden los avisos de venta vecinos: a 300 m, vistos en el último año, con superficie entre 0,8 y 1,25 veces la
+    del rol. Lo pedido se descuenta por el regateo medido (δ, diferencia mediana entre pedido y cierre en la celda) y pesa según cuánta evidencia hay:</p>
+    <div class="f">Wⱼ = exp(−½ (dⱼ / 150 m)²) · exp(−½ (ln(m²ⱼ / m²ᵢ) / 0,15)²)        W = Σ Wⱼ        w = W / (W + k)
+ln V_oferta = (1 − w)·ln V_fórmula + w·(mediana ponderada de ln pedidoⱼ/m²ⱼ + ln m²ᵢ − δ)</div>
+    <p>Si el propio rol está publicado (aviso a 40 m, visto en los últimos 120 días, superficie entre 0,9 y 1,1 veces), su pedido entra con un peso v
+    calibrado contra las ventas: ln V = (1 − v)·ln V_oferta + v·(ln pedido − δ_propio). k, δ, δ_propio y v se calibran por celda sobre ventas reales.</p>
+
+    <h4>El error que se publica</h4>
+    <p>Para cada celda se toman todas las ventas inscritas de los <b>últimos 12 meses</b> y se tasa cada una <b>solo con la información anterior a su fecha</b>
+    (comparables, índice y avisos vistos antes de la venta). El error es la mediana de |V̂ / precio − 1|. Es el error que puedes esperar, no el mejor caso.
+    Se recalcula con cada corte nuevo del formulario 2890.</p>
+    <p>Además, 1.115 roles en venta se tasaron a ciegas el 26 de diciembre de 2026 y quedaron registrados con fecha; cuando el SII publique esas escrituras,
+    el error se medirá sobre ellos sin que nadie haya visto el precio.</p>
+  </div>
+</dialog>
+<script src="/tasacion.js?v=20261227o"></script>
+</body>
+</html>

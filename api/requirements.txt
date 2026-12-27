@@ -1,0 +1,7 @@
+# Versiones instaladas en el servicio tasacion-abierta (venv) al 2026-12-27. Dependabot vigila este archivo.
+fastapi==0.168.4
+uvicorn==0.58.0
+duckdb==2.0.1
+numpy
+scipy
+pandas
