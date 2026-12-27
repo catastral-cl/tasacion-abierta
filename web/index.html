@@ -67,7 +67,8 @@
   .escala h3{font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);margin-bottom:.3rem}
   .escala svg{width:100%;height:auto;display:block;font-family:var(--sans)}.escala:empty{display:none}
   a.btn{display:inline-block;font-weight:600;padding:.7rem 1.1rem;border:1px solid var(--text);border-radius:8px;background:var(--text);color:#fff;text-decoration:none}
-  td.n svg{vertical-align:middle;margin-right:.45rem}
+  td.n svg{vertical-align:middle}.be{display:inline-flex;align-items:center;gap:.5rem;white-space:nowrap}.be b{font-weight:400;min-width:3.4em;text-align:right}
+  .pie_tabla{font-size:.82rem;color:var(--t3);margin:-.5rem 0 1rem}
   .sub{font-size:1.25rem;color:var(--text);margin-bottom:.6rem}
   button.link{background:none;border:0;color:var(--text);font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:0;cursor:pointer;font-size:inherit}
   button.chico{padding:.4rem .8rem;font-size:.9rem}
@@ -146,6 +147,7 @@
     con los datos disponibles antes de cada venta. Es el error que puedes esperar, no el mejor caso. Cuando no hay comparables suficientes, se dice
     «sin tasación» en vez de inventar una cifra.</p></div>
     <div class="tabla"><table id="t_err"><thead><tr><th>Tipo</th><th>Zona</th><th>Segmento</th><th>Ventas</th><th>Error fórmula</th><th>Error con oferta</th></tr></thead><tbody></tbody></table></div>
+    <p class="pie_tabla">Barra: error mediano en una escala de 0 a 25 %, con marcas en 10 y 20. Más corta es mejor; las dos columnas comparten la escala.</p>
     <p id="prospectivo"></p>
     <p>Las tasaciones comerciales no publican su método ni su error. Esta sí. Sirve para saber de qué orden es el valor y cuánto puede variar; no
     reemplaza una tasación hecha en terreno cuando hay dinero de por medio.</p>
@@ -254,6 +256,6 @@
     el error se medirá sobre ellos sin que nadie haya visto el precio.</p>
   </div>
 </dialog>
-<script src="/tasacion.js?v=20261227p"></script>
+<script src="/tasacion.js?v=20261227q"></script>
 </body>
 </html>

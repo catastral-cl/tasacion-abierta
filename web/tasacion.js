@@ -18,7 +18,8 @@ let COMUNAS = [], ACTUAL = null, META = null;
 const svgI = d => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICO = {pins: svgI('<path d="M12 21s-6-5.2-6-10a6 6 0 0 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2"/><circle cx="4" cy="6" r="1.5"/><circle cx="20" cy="5" r="1.5"/><circle cx="21" cy="16" r="1.5"/><circle cx="3" cy="18" r="1.5"/>'),
              tag: svgI('<path d="M20 13l-7 7-10-10V3h7l10 10z"/><circle cx="7.5" cy="7.5" r="1.5"/>')};
-const barra = (v, max) => { const w = Math.max(2, Math.min(60, 60 * (v || 0) / max)); return `<svg width="60" height="8" viewBox="0 0 60 8" aria-hidden="true"><rect x="0" y="0" width="60" height="8" rx="4" fill="#f1f5f9"/><rect x="0" y="0" width="${w.toFixed(1)}" height="8" rx="4" fill="#0f172a"/></svg>`; };
+const barra = (v, max) => { const W = 96, w = Math.max(2, Math.min(W, W * (v || 0) / max)); const marcas = [10, 20].map(m => `<rect x="${(W * m / max).toFixed(1)}" y="0" width="1" height="8" fill="#fff"/>`).join('');
+  return `<svg width="${W}" height="8" viewBox="0 0 ${W} 8" aria-hidden="true"><rect x="0" y="0" width="${W}" height="8" rx="4" fill="#e2e8f0"/><rect x="0" y="0" width="${w.toFixed(1)}" height="8" rx="4" fill="#0f172a"/>${marcas}</svg>`; };
 
 // Comuna con autocompletado (misma mecánica que la ficha)
 const cTxt = $('#comuna_txt'), cVal = $('#comuna'), cLista = $('#comuna_lista'); let cCand = [], cIdx = -1;
@@ -52,7 +53,7 @@ fetch(FICHA + '/comunas').then(r => r.json()).then(cs => { COMUNAS = sanea(cs);
   if (u.get('c')) setComuna(COMUNAS.find(c => String(c.comuna) === u.get('c')));
   if (u.get('c') && u.get('r')) { const [m, p] = u.get('r').split('-').map(Number); tasar(+u.get('c'), m, p, false); } });
 fetch(API + '/meta').then(r => r.json()).then(m => { META = m; const tb = $('#t_err tbody');
-  tb.innerHTML = m.errores.map(e => `<tr><td>${TIPO[e.tipo] || e.tipo}</td><td>${ZONA[e.zona] || e.zona}</td><td>${e.segmento === 'economico' ? 'económico' : 'general'}</td><td class="n">${n0(e.n)}</td><td class="n">${barra(e.err_formula_pct, 20)}${pct(e.err_formula_pct)}</td><td class="n">${barra(e.err_con_oferta_pct, 20)}${pct(e.err_con_oferta_pct)}</td></tr>`).join('');
+  tb.innerHTML = m.errores.map(e => `<tr><td>${TIPO[e.tipo] || e.tipo}</td><td>${ZONA[e.zona] || e.zona}</td><td>${e.segmento === 'economico' ? 'económico' : 'general'}</td><td class="n">${n0(e.n)}</td><td class="n"><span class="be">${barra(e.err_formula_pct, 25)}<b>${pct(e.err_formula_pct)}</b></span></td><td class="n"><span class="be">${barra(e.err_con_oferta_pct, 25)}<b>${pct(e.err_con_oferta_pct)}</b></span></td></tr>`).join('');
   const k = m.meta || {};
   $('#prospectivo').innerHTML = `<b>Registro prospectivo.</b> ${n0(k.registro_prospectivo || 0)} roles en venta fueron tasados a ciegas el 26 de diciembre de 2026 y quedaron anotados
     con fecha. Cuando el SII publique sus escrituras, el error se medirá sobre ellos sin que nadie haya visto el precio: es la prueba que no se puede trucar.`;
