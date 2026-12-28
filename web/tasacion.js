@@ -135,6 +135,7 @@ async function tasar(c, m, p, empujar){
     if (r.status === 404) $('#error').insertAdjacentHTML('beforeend', ` <a href="/ficha?c=${c}&r=${m}-${p}" target="_blank" rel="noopener">Ver la ficha del predio →</a>`); return; }
   $('#ejemplo').style.display = 'none';
   ACTUAL = d; const s = sanea(d), P = s.predio;
+  if (window.medir) medir('tasacion_vista', {tipo: P.tipo, comuna: titulo(P.nombre_comuna || ''), con_oferta: !!(d.con_oferta && d.con_oferta.est_uf)});
   if (empujar) history.pushState(null, '', `?c=${c}&r=${m}-${p}`);
   $('#p_dir').textContent = `${titulo(P.direccion || '')}, ${titulo(P.nombre_comuna)}`;
   $('#p_meta').innerHTML = `Rol <b>${P.rol}</b> · ${TIPO[P.tipo]} · <b>${m2(P.m2_construidos)}</b> construidos${P.tipo === 'casa' ? ` · <b>${m2(P.m2_terreno)}</b> de terreno` : ''}${P.anio ? ` · año ${P.anio}` : ''}${P.material ? ` · ${MATERIAL[P.material] || P.material}` : ''}${P.calidad ? `, calidad ${CALIDAD[P.calidad] || P.calidad}` : ''} · avalúo fiscal <b>${uf(P.avaluo_uf)}</b>`;
@@ -170,12 +171,12 @@ const cargaKatex = () => katexListo || (katexListo = new Promise((ok, mal) => {
   js.onload = () => { const ar = document.createElement('script'); ar.src = '/lib/katex/auto-render.min.js'; ar.onload = ok; ar.onerror = mal; document.head.appendChild(ar); };
   js.onerror = mal; document.head.appendChild(js);
 }).then(() => renderMathInElement(dlg, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false })).catch(() => {}));
-$('#abrir_formulas').onclick = () => { dlg.showModal(); cargaKatex(); }; $('#cerrar_formulas').onclick = () => dlg.close();
+$('#abrir_formulas').onclick = () => { if (window.medir) medir('tasacion_formulas'); dlg.showModal(); cargaKatex(); }; $('#cerrar_formulas').onclick = () => dlg.close();
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#resultados').style.display = 'none'; });
 document.addEventListener('click', e => { if (!e.target.closest('.buscador')) $('#resultados').style.display = 'none'; });
 $('#q').addEventListener('focus', () => { if ($('#resultados').children.length && !$('#resultados').querySelector('.aviso')) $('#resultados').style.display = 'block'; });
 $('#nueva').onclick = () => { $('#salida').classList.add('oculto'); history.pushState(null, '', location.pathname); $('#q').value = ''; $('#q').focus(); };
-$('#compartir').onclick = async () => { try { await navigator.clipboard.writeText(location.href); $('#compartir').textContent = 'Enlace copiado'; setTimeout(() => $('#compartir').textContent = 'Copiar enlace', 1500); } catch (e) { prompt('Copia el enlace:', location.href); } };
-$('#json').onclick = () => { if (!ACTUAL) return; const b = new Blob([JSON.stringify(ACTUAL, null, 2)], {type: 'application/json'}); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `tasacion_${ACTUAL.predio.comuna}_${ACTUAL.predio.rol}.json`; a.click(); };
+$('#compartir').onclick = async () => { if (window.medir) medir('tasacion_compartir'); try { await navigator.clipboard.writeText(location.href); $('#compartir').textContent = 'Enlace copiado'; setTimeout(() => $('#compartir').textContent = 'Copiar enlace', 1500); } catch (e) { prompt('Copia el enlace:', location.href); } };
+$('#json').onclick = () => { if (!ACTUAL) return; if (window.medir) medir('tasacion_json'); const b = new Blob([JSON.stringify(ACTUAL, null, 2)], {type: 'application/json'}); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `tasacion_${ACTUAL.predio.comuna}_${ACTUAL.predio.rol}.json`; a.click(); };
 window.addEventListener('popstate', () => { const u = new URLSearchParams(location.search); if (u.get('c') && u.get('r')) { const [m, p] = u.get('r').split('-').map(Number); tasar(+u.get('c'), m, p, false); } else $('#salida').classList.add('oculto'); });
